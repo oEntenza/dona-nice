@@ -368,7 +368,11 @@ ul, ol { list-style: none; }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 
 /* ---------- abertura ---------- */
-.abertura { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 1.6rem; background: #080605; }
+/* O fundo escuro fica no miolo, não na caixa: na queima o miolo é recortado (clip-path) acima da
+   frente do fogo e o canvas por cima desenha a borda em brasa, o chamuscado e as fagulhas. */
+.abertura { position: fixed; inset: 0; z-index: 100; }
+.abertura__miolo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.6rem; background: #080605; }
+.abertura__queima { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .abertura__marca { display: grid; justify-items: end; font-family: var(--slab); text-transform: uppercase; line-height: 0.8; }
 .abertura__marca img { width: min(84vw, 31rem); height: auto; margin-bottom: -1.5rem; }
 .abertura__marca:not(.sem-logo) > :not(img) { display: none; }

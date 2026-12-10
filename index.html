@@ -288,13 +288,17 @@
   <div class="cursor" id="cursor" aria-hidden="true"></div>
 
   <!-- ============ ABERTURA ============ -->
+  <!-- na saída, a abertura queima de baixo para cima e revela o site (js/main.js, queimarAbertura) -->
   <div class="abertura" id="abertura" role="status" aria-label="Carregando">
-    <div class="abertura__marca">
-      <img src="assets/img/logo-dona-nice.png" alt="Dona Nice Steakhouse" width="1063" height="591" onerror="this.parentNode.classList.add('sem-logo')">
-      <span>Dona</span><b>Nice</b><small>Steakhouse</small>
+    <div class="abertura__miolo">
+      <div class="abertura__marca">
+        <img src="assets/img/logo-dona-nice.png" alt="Dona Nice Steakhouse" width="1063" height="591" onerror="this.parentNode.classList.add('sem-logo')">
+        <span>Dona</span><b>Nice</b><small>Steakhouse</small>
+      </div>
+      <p class="abertura__texto">Acendendo a lenha <span id="abertura-num">0</span>%</p>
+      <i class="abertura__barra"><b id="abertura-barra"></b></i>
     </div>
-    <p class="abertura__texto">Acendendo a lenha <span id="abertura-num">0</span>%</p>
-    <i class="abertura__barra"><b id="abertura-barra"></b></i>
+    <canvas class="abertura__queima" id="abertura-queima" aria-hidden="true"></canvas>
   </div>
 
   <!-- se algum script falhar, a página não fica presa na abertura -->

@@ -421,6 +421,164 @@ function criarAbertura() {
   };
 }
 
+/* A abertura queima de baixo para cima e revela o site. A frente do fogo é uma linha irregular
+   (ruído em algumas escalas, que tremula com o tempo) subindo pela tela. Acima dela continua a
+   abertura (o miolo, recortado por clip-path com a mesma linha); sobre ela, o canvas desenha o
+   chamuscado, a borda em brasa e as fagulhas que sobem. Devolve a timeline da queima. */
+function queimarAbertura(duracao = 1.7) {
+  const caixa = $('#abertura');
+  const miolo = $('.abertura__miolo', caixa);
+  const tela = $('#abertura-queima');
+  const ctx = tela?.getContext('2d');
+  if (!caixa || !miolo || !ctx) return gsap.to(caixa, { autoAlpha: 0, duration: 0.6 });
+
+  const W = innerWidth;
+  const H = innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25); // brilho é macio: não precisa de resolução cheia
+  tela.width = Math.round(W * dpr);
+  tela.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  const A = Math.max(46, H * 0.085); // altura das línguas de fogo
+  const passo = W < 700 ? 6 : 9;
+  const n = Math.ceil(W / passo) + 1;
+  const xs = Float32Array.from({ length: n }, (_, i) => Math.min(W, i * passo));
+  const ys = new Float32Array(n);
+  // ruído 1D: valores sorteados uma vez, interpolados suavemente e somados em oitavas
+  const tab = Float32Array.from({ length: 256 }, () => Math.random() * 2 - 1);
+  const ruido = (x) => {
+    const i = Math.floor(x);
+    const f = x - i;
+    const s = f * f * (3 - 2 * f);
+    return tab[i & 255] * (1 - s) + tab[(i + 1) & 255] * s;
+  };
+  const fbm = (x) => ruido(x) * 0.55 + ruido(x * 2.3 + 17) * 0.28 + ruido(x * 5.1 + 41) * 0.12 + ruido(x * 11 + 73) * 0.05;
+  const frente = (p, t) => {
+    const base = H + A * 1.25 - p * (H + A * 2.5); // começa abaixo da tela e termina acima dela
+    for (let i = 0; i < n; i++) {
+      const u = xs[i] / W;
+      ys[i] = base + fbm(u * 4.6 + t * 0.22) * A + ruido(u * 26 + t * 2.4) * A * 0.16 + ruido(u * 70 + 9) * A * 0.07;
+    }
+  };
+  const linha = () => {
+    ctx.beginPath();
+    ctx.moveTo(xs[0], ys[0]);
+    for (let i = 1; i < n; i++) ctx.lineTo(xs[i], ys[i]);
+  };
+  // trecho da linha, para o núcleo em brasa variar de intensidade ao longo da borda
+  const trecho = (a, b) => {
+    ctx.beginPath();
+    ctx.moveTo(xs[a], ys[a]);
+    for (let i = a + 1; i <= b; i++) ctx.lineTo(xs[i], ys[i]);
+  };
+  const TRECHO = 5;
+  const fagulhas = [];
+  const estado = { p: 0 };
+  const t0 = performance.now();
+  let ultimo = t0;
+
+  const desenhar = () => {
+    const agora = performance.now();
+    const t = (agora - t0) / 1000;
+    const dt = Math.min(0.05, (agora - ultimo) / 1000);
+    ultimo = agora;
+    frente(estado.p, t);
+
+    // o que ainda não queimou: tudo acima da frente
+    let poli = `polygon(0px -1px, ${W}px -1px`;
+    for (let i = n - 1; i >= 0; i--) poli += `, ${xs[i].toFixed(1)}px ${ys[i].toFixed(1)}px`;
+    miolo.style.clipPath = `${poli})`;
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    const visivel = ys.some((y) => y > -40 && y < H + 70);
+    if (visivel) {
+      // chamuscado: marrom queimado logo acima da frente, só sobre a parte que ainda não queimou
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.lineTo(W, -2);
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(xs[i], ys[i]);
+      ctx.closePath();
+      ctx.clip();
+      linha();
+      ctx.lineWidth = 74;
+      ctx.strokeStyle = 'rgba(26, 9, 4, 0.75)';
+      ctx.stroke();
+      ctx.lineWidth = 34;
+      ctx.strokeStyle = 'rgba(70, 20, 7, 0.75)';
+      ctx.stroke();
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = 'rgba(165, 48, 12, 0.7)';
+      ctx.stroke();
+      ctx.restore();
+
+      // borda em brasa: halo desfocado, depois o núcleo, mais forte em uns trechos que em outros
+      ctx.globalCompositeOperation = 'lighter';
+      const tremor = 0.88 + 0.12 * Math.sin(t * 23) * Math.sin(t * 7.3);
+      linha();
+      ctx.lineWidth = 46;
+      ctx.strokeStyle = 'rgba(255, 70, 12, 0.07)';
+      ctx.stroke();
+      ctx.shadowColor = 'rgba(255, 96, 18, 0.95)';
+      ctx.shadowBlur = 26 * tremor;
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(255, 120, 30, 0.75)';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      for (let a = 0; a < n - 1; a += TRECHO) {
+        const forca = Math.max(0, Math.min(1, 0.55 + ruido(a * 0.37 + t * 3.1) * 0.8));
+        trecho(a, Math.min(n - 1, a + TRECHO));
+        ctx.lineWidth = 3.2 * tremor;
+        ctx.strokeStyle = `rgba(255, ${Math.round(170 + 60 * forca)}, ${Math.round(70 + 90 * forca)}, ${(0.35 + 0.6 * forca).toFixed(2)})`;
+        ctx.stroke();
+        if (forca > 0.45) {
+          ctx.lineWidth = 1.3;
+          ctx.strokeStyle = `rgba(255, 248, 220, ${(forca - 0.45).toFixed(2)})`;
+          ctx.stroke();
+        }
+      }
+      // novas fagulhas nascem na linha
+      const novas = Math.min(8, Math.round((W / 160) * (0.6 + Math.random())));
+      for (let k = 0; k < novas && fagulhas.length < 260; k++) {
+        const i = Math.floor(Math.random() * n);
+        fagulhas.push({ x: xs[i], y: ys[i], vx: (Math.random() - 0.5) * 50, vy: -(70 + Math.random() * 220), vida: 0, dura: 0.5 + Math.random() * 1, r: 0.8 + Math.random() * 1.9 });
+      }
+    }
+
+    // fagulhas: sobem, balançam, esfriam de amarelo para vermelho e somem
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = fagulhas.length - 1; k >= 0; k--) {
+      const f = fagulhas[k];
+      f.vida += dt;
+      if (f.vida >= f.dura) {
+        fagulhas.splice(k, 1);
+        continue;
+      }
+      f.vx += Math.sin(t * 6 + k) * 40 * dt;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      const q = 1 - f.vida / f.dura;
+      ctx.fillStyle = `rgba(255, ${Math.round(90 + 140 * q)}, ${Math.round(30 + 60 * q)}, ${(0.95 * q).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r * (0.6 + 0.4 * q), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  return gsap
+    .timeline({
+      onComplete: () => {
+        caixa.style.visibility = 'hidden';
+        ctx.clearRect(0, 0, W, H);
+      },
+    })
+    .to(estado, { p: 1, duration: duracao, ease: 'power1.inOut', onUpdate: desenhar })
+    .to({}, { duration: 0.7, onUpdate: desenhar }); // as últimas fagulhas terminam de subir
+}
+
 function entrar() {
   raiz.classList.remove('travado');
   lenis?.start();
@@ -436,10 +594,11 @@ function entrar() {
     return fim();
   }
   const tl = gsap.timeline({ onComplete: fim });
-  tl.to('#abertura', { yPercent: -100, duration: 1.05, ease: 'expo.inOut' })
-    .from('.titulo-hero .linha > span', { yPercent: 118, duration: 1.25, stagger: 0.1, ease: 'expo.out' }, 0.5)
-    .from('[data-entra]', { y: 26, autoAlpha: 0, duration: 0.95, stagger: 0.09, ease: 'power3.out' }, 0.75)
-    .from('#nav', { autoAlpha: 0, duration: 0.9, ease: 'power2.out' }, 0.7);
+  // o hero entra enquanto o fogo sobe: o título aparece quando a queima passa do meio da tela
+  tl.add(queimarAbertura(), 0)
+    .from('.titulo-hero .linha > span', { yPercent: 118, duration: 1.25, stagger: 0.1, ease: 'expo.out' }, 0.8)
+    .from('[data-entra]', { y: 26, autoAlpha: 0, duration: 0.95, stagger: 0.09, ease: 'power3.out' }, 1.0)
+    .from('#nav', { autoAlpha: 0, duration: 0.9, ease: 'power2.out' }, 1.2);
   if (palco) tl.to(palco, { entrada: 1, duration: 2, ease: 'power3.out' }, 0.3);
 }
 
