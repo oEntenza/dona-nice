@@ -1,0 +1,13 @@
+# O repositório guarda só o site que vai ao ar. Ficam apenas no computador:
+
+# originais dos modelos 3D e do vídeo (mais de 1 GB)
+Modelos 3D/
+
+# ferramentas de desenvolvimento (otimizador de modelos, conversor de vídeo, servidor local)
+ferramentas/
+servidor.ps1
+iniciar.bat
+GUIA-MODELOS-3D.md
+
+# configuração local do editor
+.claude/

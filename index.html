@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR" class="travado">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dona Nice Steakhouse — Parrilla e American BBQ em Santos</title>
+  <meta name="description" content="Parrilla e American BBQ na Ponta da Praia, em Santos. Cortes Black Angus e defumados por até 12 horas em lenha frutífera. Reserve pelo WhatsApp.">
+  <meta name="theme-color" content="#0b0908">
+  <meta property="og:type" content="restaurant">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Dona Nice Steakhouse — Parrilla e American BBQ em Santos">
+  <meta property="og:description" content="Fogo lento, fumaça de verdade. Cortes Black Angus e defumados por até 12 horas em lenha frutífera.">
+  <!-- og:image precisa de endereço completo: ao publicar no domínio definitivo, troque o domínio abaixo -->
+  <meta property="og:image" content="https://oentenza.github.io/dona-nice/assets/img/fachada.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0908'/%3E%3Ctext x='32' y='47' font-family='Rockwell,Georgia,serif' font-weight='900' font-size='44' text-anchor='middle' fill='%23e11b22'%3EN%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Rokkitt:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <!-- LOGO: arquivo local (a arte veio do site antigo). Para trocar, substitua assets/img/logo-dona-nice.png
+       (o recorte em css/estilo.css vale para esta arte de 1063 × 591 px). -->
+  <link rel="preload" as="image" href="assets/img/logo-dona-nice.png">
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <!-- Bibliotecas (versões fixas). Para hospedar localmente, baixe-as para /vendor e troque os endereços aqui. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+      "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.mjs"
+    }
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Dona Nice Steakhouse",
+    "servesCuisine": ["Parrilla", "American BBQ", "Churrasco"],
+    "telephone": "+55 13 99788-6470",
+    "url": "https://donanicesteakhouse.com.br/",
+    "menu": "https://m.odionisio.com/donanice-steakhouse",
+    "sameAs": ["https://www.instagram.com/adonanice/"],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Dr. Fernando Costa, 199",
+      "addressLocality": "Santos",
+      "addressRegion": "SP",
+      "addressCountry": "BR"
+    },
+    "openingHours": "Mo-Su 12:00-23:00"
+  }
+  </script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="fundo" aria-hidden="true"></div>
+  <!-- fundo de brasa: shader em vermelho e preto (js/fundo.js) -->
+  <canvas class="fundo__fogo" id="fundo-fogo" aria-hidden="true"></canvas>
+  <!-- palavra gigante da vitrine: fica atrás do 3D e acompanha a seção "estrelas" (js/main.js) -->
+  <div class="estrelas__fundo" id="estrelas-fundo" aria-hidden="true"><p class="estrelas__fantasma" id="estrela-fantasma"></p></div>
+  <!-- carvões desfocados que flutuam ao fundo (desenhados pelo palco 3D numa tela pequena e esticada) -->
+  <canvas class="palco-longe" id="palco-longe" aria-hidden="true"></canvas>
+  <canvas class="palco palco--fundo" id="palco-fundo" aria-hidden="true"></canvas>
+
+  <!-- ============ NAVEGAÇÃO ============ -->
+  <header class="nav" id="nav">
+    <a class="marca" href="#topo" aria-label="Dona Nice Steakhouse — início">
+      <span class="logo logo--nav"><img src="assets/img/logo-dona-nice.png" alt="" width="1063" height="591" decoding="async" onerror="this.closest('.marca').classList.add('marca--texto')"></span>
+      <span class="marca__texto" aria-hidden="true"><span>Dona</span><b>Nice</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Seções">
+      <a href="#estrelas">Estrelas da casa</a>
+      <a href="#casa">A casa</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="nav__acoes">
+      <a class="btn btn--pequeno btn--fantasma" href="https://m.odionisio.com/donanice-steakhouse" target="_blank" rel="noopener" data-ima>Cardápio</a>
+      <a class="btn btn--pequeno" href="https://wa.me/5513997886470?text=Ol%C3%A1!%20Quero%20reservar%20uma%20mesa%20na%20Dona%20Nice." target="_blank" rel="noopener" data-ima>Reservar</a>
+    </div>
+    <button class="nav__menu" id="abrir-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel"><i></i><i></i></button>
+  </header>
+
+  <div class="menu-movel" id="menu-movel" aria-hidden="true">
+    <nav aria-label="Seções">
+      <a href="#estrelas">Estrelas da casa</a>
+      <a href="#casa">A casa</a>
+      <a href="#contato">Contato</a>
+      <a href="https://m.odionisio.com/donanice-steakhouse" target="_blank" rel="noopener">Cardápio</a>
+    </nav>
+    <a class="btn btn--zap" href="https://wa.me/5513997886470?text=Ol%C3%A1!%20Quero%20reservar%20uma%20mesa%20na%20Dona%20Nice." target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
+  </div>
+
+  <div class="pagina">
+    <main id="conteudo">
+
+      <!-- ============ HERO (fica preso enquanto a defumadora abre) ============ -->
+      <section class="hero" id="topo" data-hero>
+        <div class="hero__fixo">
+          <div class="hero__intro" data-hero-intro>
+            <p class="olho" data-entra><i class="olho__brasa"></i>Parrilla <b>•</b> American BBQ <b>•</b> Santos/SP</p>
+            <h1 class="titulo-hero">
+              <span class="linha"><span>Fogo lento.</span></span>
+              <span class="linha"><span>Fumaça</span></span>
+              <span class="linha"><span><em>de verdade.</em></span></span>
+            </h1>
+            <p class="hero__sub" data-entra>Cortes Black Angus na parrilla e defumados por até 12 horas em lenha frutífera.</p>
+            <div class="hero__acoes" data-entra>
+              <a class="btn btn--zap btn--grande" href="https://wa.me/5513997886470?text=Ol%C3%A1!%20Quero%20reservar%20uma%20mesa%20na%20Dona%20Nice." target="_blank" rel="noopener" data-ima>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>
+                Reservar pelo WhatsApp
+              </a>
+              <a class="btn btn--fantasma btn--grande" href="https://m.odionisio.com/donanice-steakhouse" target="_blank" rel="noopener" data-ima>Ver cardápio</a>
+            </div>
+            <ul class="hero__selos" data-entra>
+              <li>Todos os dias · 12h às 23h</li>
+              <li>Ponta da Praia · Santos</li>
+            </ul>
+          </div>
+
+          <div class="hero__batida hero__batida--b" data-batida="b">
+            <p class="numero__olho">Defumada por</p>
+            <p class="numero" aria-label="12 horas"><span>12</span><small>h</small></p>
+            <p class="numero__legenda">de lenha frutífera pra costela<br>chegar assim na sua mesa.</p>
+          </div>
+
+          <p class="hero__role" data-role><span>Role para abrir a defumadora</span><i></i></p>
+        </div>
+      </section>
+
+      <!-- faixa -->
+      <div class="faixa" aria-hidden="true">
+        <div class="faixa__trilho" id="faixa-a"></div>
+        <div class="faixa__trilho faixa__trilho--volta" id="faixa-b"></div>
+      </div>
+
+      <!-- ============ ESTRELAS DA CASA (vitrine presa: a rolagem troca o prato) ============ -->
+      <section class="estrelas" id="estrelas" data-estacao>
+        <div class="estrelas__fixo">
+          <div class="container estrelas__grade">
+            <div class="estrelas__texto">
+              <p class="olho"><span>As estrelas da casa</span><span class="estrelas__conta"><b id="estrela-num">01</b> / <span id="estrela-total">05</span></span></p>
+              <div class="estrela" id="estrela" aria-live="polite">
+                <h2 class="estrela__nome" id="estrela-nome"></h2>
+                <p class="estrela__selo" id="estrela-selo"></p>
+                <p class="estrela__desc" id="estrela-desc"></p>
+                <p class="estrela__preco"><b id="estrela-preco"></b><span id="estrela-serve"></span></p>
+              </div>
+              <div class="estrelas__acoes">
+                <a class="btn" href="https://m.odionisio.com/donanice-steakhouse" target="_blank" rel="noopener" data-ima>Cardápio completo</a>
+                <a class="btn btn--fantasma" href="https://wa.me/5513997886470?text=Ol%C3%A1!%20Quero%20reservar%20uma%20mesa%20na%20Dona%20Nice." target="_blank" rel="noopener" data-ima>Reservar mesa</a>
+              </div>
+              <ol class="estrelas__passos" id="estrela-passos"></ol>
+            </div>
+            <div class="estrelas__vitrine" aria-hidden="true">
+              <div class="anel" id="anel">
+                <svg viewBox="0 0 300 300">
+                  <defs><path id="circ" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"/></defs>
+                  <text><textPath href="#circ" textLength="792" lengthAdjust="spacing">DEFUMADO NA LENHA • FEITO SEM PRESSA • DEFUMADO NA LENHA • FEITO SEM PRESSA •</textPath></text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ A CASA ============ -->
+      <section class="secao casa" id="casa" data-estacao>
+        <div class="container casa__grade">
+          <div class="casa__texto">
+            <p class="olho" data-revelar>A casa</p>
+            <h2 class="titulo" data-linhas>
+              <span class="linha"><span>Casa cheia,</span></span>
+              <span class="linha"><span><em>brasa acesa.</em></span></span>
+            </h2>
+            <p class="texto" data-revelar>Dois andares na Ponta da Praia, com varanda, luz baixa e espaço pra família inteira — ou pro time todo depois do expediente.</p>
+            <ul class="fatos" data-revelar>
+              <li><strong>2</strong><span>andares, com varanda</span></li>
+              <li><strong>12h</strong><span>de fumaça na costela</span></li>
+              <li><strong>60 mil+</strong><span>no <a href="https://www.instagram.com/adonanice/" target="_blank" rel="noopener">@adonanice</a></span></li>
+            </ul>
+          </div>
+          <div class="casa__fotos">
+            <!-- Fotos vindas do site antigo, agora em assets/img/. Para trocar, substitua os arquivos. -->
+            <figure class="foto foto--a" data-foto>
+              <div class="foto__mascara">
+                <img src="assets/img/fachada.jpg" alt="Fachada da Dona Nice Steakhouse, em metal escuro e madeira, com varanda no andar de cima" width="1152" height="1536" loading="lazy" decoding="async">
+                <!-- abre o vídeo da casa (o arquivo só é baixado quando alguém clica) -->
+                <button class="ver-video" type="button" id="abrir-video" aria-haspopup="dialog" aria-controls="video-casa">
+                  <span class="ver-video__disco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.6v12.8a.7.7 0 0 0 1.07.6l10.2-6.4a.7.7 0 0 0 0-1.2L9.57 5a.7.7 0 0 0-1.07.6Z"/></svg></span>
+                  <span class="ver-video__texto">Ver o vídeo <small>43 s · com som</small></span>
+                </button>
+              </div>
+            </figure>
+            <figure class="foto foto--b" data-foto>
+              <div class="foto__mascara"><img src="assets/img/salao.jpg" alt="Salão da Dona Nice cheio, com varal de luzes no teto" width="872" height="1536" loading="lazy" decoding="async"></div>
+            </figure>
+            <figure class="foto foto--c" data-foto>
+              <div class="foto__mascara"><img src="assets/img/pitmaster.jpg" alt="Pitmaster abrindo a defumadora da Dona Nice, com carnes na grelha" width="865" height="1536" loading="lazy" decoding="async"></div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============ FINAL: contato + rodapé ============
+         Quando cabe numa tela (o JS confere e liga .fim--preso), ela fica presa enquanto a
+         costela volta para a defumadora: o título nunca fica cortado e o rodapé está sempre à vista. -->
+    <div class="fim" id="fim" data-estacao>
+      <div class="fim__fixo">
+      <section class="secao contato" id="contato">
+        <div class="container">
+          <p class="olho" data-revelar>Reservas</p>
+          <h2 class="gigante" data-linhas>
+            <span class="linha"><span>Vem pra</span></span>
+            <span class="linha"><span>Dona <em>Nice.</em></span></span>
+          </h2>
+          <p class="texto contato__sub" data-revelar>Mesa pra dois, aniversário ou aquela costela de domingo com a família inteira: chama a gente no WhatsApp.</p>
+          <div class="contato__acoes" data-revelar>
+            <a class="btn btn--zap btn--grande" href="https://wa.me/5513997886470?text=Ol%C3%A1!%20Quero%20reservar%20uma%20mesa%20na%20Dona%20Nice." target="_blank" rel="noopener" data-ima>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>
+              Chamar no WhatsApp
+            </a>
+            <a class="btn btn--fantasma btn--grande" href="https://m.odionisio.com/donanice-steakhouse" target="_blank" rel="noopener" data-ima>Ver cardápio</a>
+          </div>
+          <dl class="info">
+            <div data-revelar><dt>Endereço</dt><dd>Av. Dr. Fernando Costa, 199<br>Ponta da Praia · Santos/SP<br><a href="https://www.google.com/maps/search/?api=1&query=Dona+Nice+Steakhouse%2C+Av.+Dr.+Fernando+Costa%2C+199%2C+Santos" target="_blank" rel="noopener">Como chegar</a></dd></div>
+            <div data-revelar data-atraso=".06"><dt>Horário</dt><dd>Todos os dias, das 12h às 23h<br>Menu Executivo: seg a sex, 12h às 16h</dd></div>
+            <div data-revelar data-atraso=".12"><dt>Fale com a gente</dt><dd><a href="https://wa.me/5513997886470" target="_blank" rel="noopener">(13) 99788-6470</a><br><a href="https://www.instagram.com/adonanice/" target="_blank" rel="noopener">@adonanice</a></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <footer class="rodape" id="rodape">
+        <div class="container rodape__grade">
+          <a class="marca marca--rodape" href="#topo" aria-label="Dona Nice Steakhouse — voltar ao início">
+            <span class="logo logo--cheio"><img src="assets/img/logo-dona-nice.png" alt="" width="1063" height="591" loading="lazy" decoding="async" onerror="this.closest('.marca').classList.add('marca--texto')"></span>
+            <span class="marca__texto" aria-hidden="true"><span>Dona</span><b>Nice</b><small>Steakhouse</small></span>
+          </a>
+          <p class="rodape__casa">Parrilla • American BBQ<br>Av. Dr. Fernando Costa, 199 · Ponta da Praia · Santos/SP</p>
+          <p class="rodape__fim">© <span id="ano">2026</span> Dona Nice Steakhouse<br>Aprecie com moderação.</p>
+          <!-- crédito: logo em branco; as cores aparecem ao passar o mouse -->
+          <a class="feito" href="https://jota5.com.br" target="_blank" rel="noopener" aria-label="Desenvolvido por JOTA5 — abrir jota5.com.br">
+            <span>Desenvolvido por</span>
+            <img src="assets/img/jota5.svg" alt="JOTA5" width="506" height="200" loading="lazy" decoding="async">
+          </a>
+        </div>
+      </footer>
+      </div>
+    </div>
+  </div>
+
+  <canvas class="palco palco--frente" id="palco-frente" aria-hidden="true"></canvas>
+
+  <!-- AVISO DE PRÉVIA (provisório): apagar este parágrafo antes de publicar o site -->
+  <p class="previa" role="note"><b>Prévia</b><span>Versão enviada para avaliação</span></p>
+
+  <!-- chamado fixo: acompanha a rolagem depois do hero e some quando o contato chega -->
+  <div class="acao-fixa" id="acao-fixa">
+    <a class="btn btn--zap" href="https://wa.me/5513997886470?text=Ol%C3%A1!%20Quero%20reservar%20uma%20mesa%20na%20Dona%20Nice." target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg>
+      Reservar
+    </a>
+    <a class="btn btn--fantasma" href="https://m.odionisio.com/donanice-steakhouse" target="_blank" rel="noopener">Cardápio</a>
+  </div>
+
+  <!-- ============ VÍDEO DA CASA (abre por cima da página) ============ -->
+  <dialog class="cinema" id="video-casa" aria-label="Vídeo da Dona Nice Steakhouse">
+    <div class="cinema__quadro">
+      <video controls playsinline preload="none" data-src="assets/video/dona-nice.mp4" data-capa="assets/video/dona-nice.jpg"></video>
+      <button class="cinema__fechar" type="button" aria-label="Fechar o vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button>
+    </div>
+  </dialog>
+
+  <div class="granulado" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <!-- ============ ABERTURA ============ -->
+  <div class="abertura" id="abertura" role="status" aria-label="Carregando">
+    <div class="abertura__marca">
+      <img src="assets/img/logo-dona-nice.png" alt="Dona Nice Steakhouse" width="1063" height="591" onerror="this.parentNode.classList.add('sem-logo')">
+      <span>Dona</span><b>Nice</b><small>Steakhouse</small>
+    </div>
+    <p class="abertura__texto">Acendendo a lenha <span id="abertura-num">0</span>%</p>
+    <i class="abertura__barra"><b id="abertura-barra"></b></i>
+  </div>
+
+  <!-- se algum script falhar, a página não fica presa na abertura -->
+  <script>setTimeout(function () { var h = document.documentElement; h.classList.remove('travado'); h.classList.add('pronto'); }, 12000);</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

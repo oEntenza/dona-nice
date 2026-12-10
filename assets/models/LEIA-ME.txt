@@ -1,0 +1,27 @@
+MODELOS 3D DA DONA NICE
+=======================
+
+Esta pasta tem as versoes OTIMIZADAS dos modelos, as que o site carrega.
+Os originais do Tripo3D (uns 150 MB cada) ficam em "Modelos 3D", na raiz do
+projeto, e NAO devem subir para a hospedagem.
+
+  defumadora.glb   hero (a porta da direita abre) e fim da pagina (fecha, em cima do rodape)
+  costela.glb      sai da defumadora e acompanha a pagina; 1a estrela da casa
+  picanha.glb      estrelas da casa
+  burger.glb       estrelas da casa
+  dadinhos.glb     estrelas da casa
+  churros.glb      estrelas da casa
+  carvao1.glb      braseiro debaixo da costela e da picanha
+  carvao2.glb      idem (o site alterna os dois, 6 pedacos); tambem flutuam desfocados ao fundo
+  faca.glb         golpe que cruza a tela a cada troca de prato
+
+Fogo, labaredas, faiscas e fumaca sao feitos em codigo: nao precisam de modelo.
+
+Se um arquivo faltar, o site usa uma versao provisoria feita em codigo.
+
+NAO solte aqui um GLB direto do Tripo: passe antes pelo otimizador
+(ferramentas/otimizar.html). O passo a passo esta em GUIA-MODELOS-3D.md,
+na raiz do projeto.
+
+Ajustes de orientacao, tamanho e tampas: js/dados.js (bloco MODELOS).
+Para ver eixos, ancoras e nomes das pecas: abra o site com ?debug no fim do endereco.
